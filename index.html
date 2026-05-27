@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accessible Rental TO — Toronto Accessible Rental Matching Platform</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1a1a1a;background:#f5f5f3;font-size:14px;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:54px;border-bottom:1px solid #e8e8e4;background:#fff;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-mark{width:30px;height:30px;background:#1D9E75;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.logo-text{font-size:15px;font-weight:600;color:#1a1a1a}
+.logo-text span{color:#1D9E75}
+.nav-links{display:flex;gap:3px}
+.nb{padding:7px 13px;border-radius:8px;border:1px solid transparent;font-size:13px;cursor:pointer;color:#555;background:transparent;font-family:inherit;display:flex;align-items:center;gap:5px}
+.nb:hover{background:#f5f5f3;color:#1a1a1a}
+.nb.active{background:#f0faf6;color:#0F6E56;border-color:#9FE1CB}
+.nb.cta{background:#1D9E75;color:#fff;border-color:#1D9E75;font-weight:500}
+.nb.cta:hover{background:#0F6E56}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* ── SEARCH PAGE ── */
+.hero{padding:32px 24px 24px;border-bottom:1px solid #e8e8e4;background:#fff}
+.hero h1{font-size:22px;font-weight:600;margin-bottom:7px;color:#1a1a1a;line-height:1.3}
+.hero p{font-size:13px;color:#666;line-height:1.65;margin-bottom:18px;max-width:520px}
+.sbar{display:flex;gap:7px;flex-wrap:wrap;max-width:640px}
+.sbar input,.sbar select{padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;font-family:inherit}
+.sbar input{flex:1;min-width:160px}
+.sbar input:focus,.sbar select:focus{outline:none;border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.sbar button{padding:8px 18px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;font-family:inherit;display:flex;align-items:center;gap:5px}
+.sbar button:hover{background:#0F6E56}
+
+.frow{display:flex;gap:6px;padding:10px 24px;border-bottom:1px solid #e8e8e4;flex-wrap:wrap;align-items:center;background:#fafaf8}
+.flabel{font-size:11px;color:#999;margin-right:3px;white-space:nowrap;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+.chip{padding:5px 11px;border:1px solid #e0e0e0;border-radius:20px;font-size:12px;cursor:pointer;background:#fff;color:#666;white-space:nowrap;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
+.chip:hover{border-color:#5DCAA5;color:#0F6E56;background:#f0faf6}
+.chip.on{background:#E1F5EE;color:#085041;border-color:#5DCAA5;font-weight:500}
+
+.split{display:flex;min-height:calc(100vh - 160px)}
+.list-col{flex:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column;gap:10px;border-right:1px solid #e8e8e4;background:#fafaf8}
+.rcount{font-size:12px;color:#999;margin-bottom:2px}
+
+/* LISTING CARDS */
+.card{border:1px solid #e8e8e4;border-radius:12px;background:#fff;cursor:pointer;overflow:hidden;transition:border-color 0.12s,box-shadow 0.12s}
+.card:hover{border-color:#9FE1CB;box-shadow:0 2px 12px rgba(29,158,117,0.08)}
+.card.sel{border-color:#1D9E75;border-width:2px;box-shadow:0 2px 16px rgba(29,158,117,0.12)}
+.card-img{width:100%;height:138px;object-fit:cover;display:block;background:#E1F5EE}
+.card-img-err{width:100%;height:138px;background:#E1F5EE;display:flex;align-items:center;justify-content:center;color:#5DCAA5;font-size:36px}
+.card-body{padding:12px 14px}
+.card-row1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;gap:6px}
+.card-title{font-size:14px;font-weight:600;line-height:1.3;color:#1a1a1a}
+.card-price{font-size:14px;font-weight:600;color:#0F6E56;white-space:nowrap}
+.card-price span{font-size:11px;font-weight:400;color:#999}
+.card-addr{font-size:12px;color:#888;margin-bottom:9px;display:flex;align-items:center;gap:3px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.tag{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.t1{background:#E1F5EE;color:#085041}
+.t2{background:#E6F1FB;color:#0C447C}
+.t3{background:#EEEDFE;color:#3C3489}
+.tf{background:#f5f5f3;color:#666;border:1px solid #e8e8e4}
+.card-meta{display:flex;gap:12px;font-size:11px;color:#aaa}
+.card-meta i{font-size:13px;vertical-align:-2px;margin-right:2px}
+.bnew{background:#FAEEDA;color:#633806;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:600;margin-left:6px}
+
+/* DETAIL PANEL */
+.dpanel{width:320px;flex-shrink:0;background:#fff;overflow-y:auto;border-left:1px solid #e8e8e4}
+.dp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:10px;color:#bbb;font-size:13px}
+.dp-empty i{font-size:32px}
+.dp-img{width:100%;height:180px;object-fit:cover;display:block}
+.dp-img-ph{width:100%;height:180px;background:#E1F5EE;display:flex;align-items:center;justify-content:center;color:#5DCAA5;font-size:44px}
+.dp-body{padding:16px 18px}
+.dp-name{font-size:16px;font-weight:600;margin-bottom:3px;line-height:1.3;color:#1a1a1a}
+.dp-addr{font-size:12px;color:#888;margin-bottom:11px;display:flex;align-items:center;gap:3px}
+.dp-price{font-size:22px;font-weight:700;color:#0F6E56;margin-bottom:10px}
+.dp-price span{font-size:12px;font-weight:400;color:#888}
+.tier-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:12px}
+.slabel{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:0.08em;margin:14px 0 7px;border-top:1px solid #f0f0ee;padding-top:12px}
+.slabel:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.dp-desc{font-size:12px;color:#666;line-height:1.65}
+.dp-photos{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.dp-photos img{width:100%;height:74px;object-fit:cover;border-radius:6px}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.aitem{display:flex;align-items:flex-start;gap:5px;font-size:11px;color:#555;line-height:1.4}
+.aitem i{font-size:13px;color:#1D9E75;flex-shrink:0;margin-top:1px}
+.aitem.no i{color:#E24B4A}
+.aitem.no{color:#bbb}
+.dp-avail{font-size:13px;color:#555;display:flex;align-items:center;gap:6px}
+.avail-dot{width:8px;height:8px;border-radius:50%;background:#1D9E75;flex-shrink:0}
+.avail-dot.soon{background:#EF9F27}
+.cta-row{display:flex;gap:7px;margin-top:16px}
+.cta-row button{flex:1;padding:9px 4px;border-radius:8px;font-size:12px;cursor:pointer;font-weight:600;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #ddd}
+.cpri{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.cpri:hover{background:#0F6E56}
+.csec{background:#fff;color:#1a1a1a}
+.csec:hover{background:#f5f5f3}
+
+/* ── FORM PAGES ── */
+.fpage{padding:28px 28px 0;max-width:720px;margin:0 auto}
+.fpage h2{font-size:20px;font-weight:600;margin-bottom:6px;color:#1a1a1a}
+.fsub{font-size:13px;color:#666;margin-bottom:24px;line-height:1.6;max-width:540px}
+.fsec{margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid #f0f0ee}
+.fsec:last-of-type{border-bottom:none}
+.fsec-title{font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:12px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fgrid.full{grid-template-columns:1fr}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:12px;color:#666;font-weight:500}
+.fg input,.fg select,.fg textarea{padding:8px 11px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;font-family:inherit}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.fg textarea{resize:vertical;min-height:80px}
+.tier-opts{display:flex;gap:8px;margin-top:4px}
+.topt{flex:1;padding:10px;border:1px solid #e0e0e0;border-radius:10px;cursor:pointer;text-align:center;background:#fff;transition:all 0.12s}
+.topt:hover{border-color:#9FE1CB;background:#f0faf6}
+.topt.on{border-color:#1D9E75;border-width:2px;background:#E1F5EE}
+.topt-name{font-size:13px;font-weight:600;color:#1a1a1a;display:block;margin-bottom:3px}
+.topt.on .topt-name{color:#085041}
+.topt-desc{font-size:11px;color:#888}
+.topt.on .topt-desc{color:#5DCAA5}
+.cklist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ckitem{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 11px;border:1px solid #e8e8e4;border-radius:8px;cursor:pointer;background:#fafaf8}
+.ckitem:hover{background:#f0faf6;border-color:#9FE1CB}
+.ckitem input{accent-color:#1D9E75;width:14px;height:14px;flex-shrink:0;cursor:pointer}
+.upload-zone{border:1.5px dashed #ccc;border-radius:10px;padding:22px;text-align:center;color:#aaa;font-size:13px;cursor:pointer;background:#fafaf8;transition:all 0.12s}
+.upload-zone:hover{border-color:#9FE1CB;color:#0F6E56;background:#f0faf6}
+.upload-zone i{font-size:26px;display:block;margin-bottom:7px}
+.fbar{display:flex;justify-content:flex-end;gap:8px;padding:18px 28px;border-top:1px solid #e8e8e4;background:#fff;position:sticky;bottom:0}
+.fbar button{padding:9px 20px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;font-family:inherit}
+.fbsub{background:#1D9E75;color:#fff;border:none}
+.fbsub:hover{background:#0F6E56}
+.fbcan{background:#fff;border:1px solid #ddd;color:#555}
+.fbcan:hover{background:#f5f5f3}
+
+/* REGISTER PAGE */
+.rpage{padding:28px;max-width:540px;margin:0 auto}
+.rpage h2{font-size:20px;font-weight:600;margin-bottom:6px;color:#1a1a1a}
+.rsub{font-size:13px;color:#666;margin-bottom:18px;line-height:1.6}
+.infobanner{background:#E1F5EE;border:1px solid #9FE1CB;border-radius:10px;padding:11px 14px;font-size:12px;color:#085041;display:flex;gap:8px;margin-bottom:20px;line-height:1.55}
+.infobanner i{font-size:16px;flex-shrink:0;margin-top:1px}
+.radios{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.ritem{display:flex;align-items:center;gap:9px;font-size:13px;padding:8px 12px;border:1px solid #e8e8e4;border-radius:8px;cursor:pointer;background:#fafaf8}
+.ritem:hover{background:#f0faf6;border-color:#9FE1CB}
+.ritem input{accent-color:#1D9E75;flex-shrink:0}
+.reg-submit{width:100%;padding:11px;background:#1D9E75;color:#fff;border:none;border-radius:10px;font-size:14px;cursor:pointer;font-weight:700;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px}
+.reg-submit:hover{background:#0F6E56}
+
+/* TOAST */
+.toast{display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#085041;color:#E1F5EE;padding:11px 20px;border-radius:10px;font-size:13px;white-space:nowrap;z-index:9999;border:1px solid #5DCAA5;font-weight:500}
+
+/* FOOTER */
+.footer{border-top:1px solid #e8e8e4;padding:18px 24px;background:#fff;font-size:12px;color:#aaa;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.footer-links{display:flex;gap:16px}
+.footer-links a{color:#888}
+.footer-links a:hover{color:#1D9E75}
+
+@media(max-width:680px){
+  .split{flex-direction:column}
+  .dpanel{width:100%;border-left:none;border-top:1px solid #e8e8e4}
+  .fgrid{grid-template-columns:1fr}
+  .nav-links .nb:not(.cta){display:none}
+  .hero h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<nav class="nav">
+  <div class="logo" onclick="showPage('search')">
+    <div class="logo-mark"><i class="ti ti-accessible" aria-hidden="true"></i></div>
+    <span class="logo-text">Accessible Rental <span>TO</span></span>
+  </div>
+  <div class="nav-links">
+    <button class="nb active" id="nb-search" onclick="showPage('search')"><i class="ti ti-search" style="font-size:13px"></i> Find a unit</button>
+    <button class="nb" id="nb-landlord" onclick="showPage('landlord')"><i class="ti ti-building" style="font-size:13px"></i> List a unit</button>
+    <button class="nb cta" id="nb-register" onclick="showPage('register')"><i class="ti ti-bell" style="font-size:13px"></i> Get alerts</button>
+  </div>
+</nav>
+
+<!-- ══ SEARCH PAGE ══ -->
+<div id="page-search" class="page active">
+  <div class="hero">
+    <h1>Find your accessible rental home in Toronto</h1>
+    <p>Every listing is verified against Ontario Building Code barrier-free standards and Rick Hansen Foundation Certification. Filter by the features you actually need.</p>
+    <div class="sbar">
+      <input type="text" id="loc-input" placeholder="Neighbourhood or postal code">
+      <select id="beds-sel">
+        <option value="">Any bedrooms</option>
+        <option value="1">1 bedroom</option>
+        <option value="2">2 bedrooms</option>
+        <option value="3">3+ bedrooms</option>
+      </select>
+      <button onclick="doSearch()"><i class="ti ti-search"></i> Search</button>
+    </div>
+  </div>
+  <div class="frow">
+    <span class="flabel">Filter:</span>
+    <button class="chip" onclick="toggleChip(this,'stepfree')"><i class="ti ti-stairs-down" style="font-size:12px"></i> Step-free</button>
+    <button class="chip" onclick="toggleChip(this,'rollin')"><i class="ti ti-droplet" style="font-size:12px"></i> Roll-in shower</button>
+    <button class="chip" onclick="toggleChip(this,'wide')"><i class="ti ti-arrows-horizontal" style="font-size:12px"></i> Wide doorways</button>
+    <button class="chip" onclick="toggleChip(this,'elevator')"><i class="ti ti-elevator" style="font-size:12px"></i> Elevator</button>
+    <button class="chip" onclick="toggleChip(this,'parking')"><i class="ti ti-parking" style="font-size:12px"></i> Parking</button>
+    <button class="chip" onclick="toggleChip(this,'rhfc')"><i class="ti ti-rosette" style="font-size:12px"></i> RHFC certified</button>
+  </div>
+  <div class="split">
+    <div class="list-col">
+      <div class="rcount" id="rcount">Showing 5 listings</div>
+      <div id="cards"></div>
+    </div>
+    <div class="dpanel" id="dpanel">
+      <div class="dp-empty">
+        <i class="ti ti-layout-sidebar-right"></i>
+        <span>Select a listing to view details</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIST A UNIT PAGE ══ -->
+<div id="page-landlord" class="page">
+  <div class="fpage">
+    <h2>List an accessible unit</h2>
+    <p class="fsub">Submit your accessible rental unit to the platform. Listings are reviewed against our tiered accessibility standards framework before going live.</p>
+
+    <div class="fsec">
+      <div class="fsec-title">Unit details</div>
+      <div class="fgrid">
+        <div class="fg"><label>Building name</label><input type="text" placeholder="e.g. Queensway Residences"></div>
+        <div class="fg"><label>Street address</label><input type="text" placeholder="123 Main St, Toronto ON"></div>
+      </div>
+      <div class="fgrid">
+        <div class="fg"><label>Neighbourhood</label>
+          <select>
+            <option value="">Select neighbourhood</option>
+            <option>Leslieville</option><option>Liberty Village</option><option>North York</option>
+            <option>Etobicoke</option><option>Scarborough</option><option>Riverside</option>
+            <option>Roncesvalles</option><option>The Annex</option><option>Mimico</option><option>Danforth</option>
+          </select>
+        </div>
+        <div class="fg"><label>Unit type</label>
+          <select><option>Studio</option><option>1 bedroom</option><option selected>2 bedrooms</option><option>3 bedrooms</option></select>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="fg"><label>Monthly rent ($)</label><input type="number" placeholder="2,400"></div>
+        <div class="fg"><label>Available from</label><input type="date"></div>
+      </div>
+      <div class="fgrid full">
+        <div class="fg"><label>Unit description</label>
+          <textarea placeholder="Describe the unit, accessibility features, building amenities, transit access, and neighbourhood highlights..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Unit photos</div>
+      <div class="upload-zone"><i class="ti ti-photo-up"></i>Click to upload photos — entrance, bathroom, kitchen, living area, floor plan</div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Accessibility tier</div>
+      <p style="font-size:12px;color:#888;margin-bottom:10px">Select the highest tier your unit meets. This will be independently verified before the listing goes live.</p>
+      <div class="tier-opts">
+        <div class="topt on" onclick="selTier(this)">
+          <span class="topt-name">Tier 1</span>
+          <span class="topt-desc">OBC barrier-free</span>
+        </div>
+        <div class="topt" onclick="selTier(this)">
+          <span class="topt-name">Tier 2</span>
+          <span class="topt-desc">Enhanced accessible</span>
+        </div>
+        <div class="topt" onclick="selTier(this)">
+          <span class="topt-name">Tier 3</span>
+          <span class="topt-desc">RHFC certified</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Accessibility checklist</div>
+      <div class="cklist">
+        <label class="ckitem"><input type="checkbox" checked> Step-free building entry</label>
+        <label class="ckitem"><input type="checkbox" checked> Elevator access</label>
+        <label class="ckitem"><input type="checkbox"> Roll-in shower / wet room</label>
+        <label class="ckitem"><input type="checkbox"> Grab bars installed</label>
+        <label class="ckitem"><input type="checkbox" checked> Wide doorways (≥810mm)</label>
+        <label class="ckitem"><input type="checkbox"> Turning radius clearance (1500mm)</label>
+        <label class="ckitem"><input type="checkbox"> Lowered switches / outlets</label>
+        <label class="ckitem"><input type="checkbox" checked> Accessible parking</label>
+        <label class="ckitem"><input type="checkbox"> EV charging in accessible spot</label>
+        <label class="ckitem"><input type="checkbox" checked> Visual / auditory fire alarm</label>
+        <label class="ckitem"><input type="checkbox"> Lowered kitchen counters</label>
+        <label class="ckitem"><input type="checkbox"> Curbless threshold</label>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Contact information</div>
+      <div class="fgrid">
+        <div class="fg"><label>Contact name</label><input type="text" placeholder="Jane Smith"></div>
+        <div class="fg"><label>Company / organization</label><input type="text" placeholder="e.g. CollecDev Marquee"></div>
+      </div>
+      <div class="fgrid">
+        <div class="fg"><label>Email</label><input type="email" placeholder="jane@company.com"></div>
+        <div class="fg"><label>Phone</label><input type="tel" placeholder="416-555-0100"></div>
+      </div>
+    </div>
+  </div>
+  <div class="fbar">
+    <button class="fbcan" onclick="showPage('search')">Cancel</button>
+    <button class="fbsub" onclick="submit('Listing submitted for review. Our team will verify accessibility details within 3 business days.')">
+      <i class="ti ti-send"></i> Submit listing for review
+    </button>
+  </div>
+</div>
+
+<!-- ══ REGISTER PAGE ══ -->
+<div id="page-register" class="page">
+  <div class="rpage">
+    <h2>Get matched — register for alerts</h2>
+    <p class="rsub">Tell us what you need and we'll notify you the moment a matching accessible unit becomes available in Toronto.</p>
+    <div class="infobanner">
+      <i class="ti ti-shield-check"></i>
+      Registration is free. Your profile is used only for matching and never shared with landlords without your consent.
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Your details</div>
+      <div class="fgrid">
+        <div class="fg"><label>First name</label><input type="text" placeholder="Alex"></div>
+        <div class="fg"><label>Last name</label><input type="text" placeholder="Chen"></div>
+      </div>
+      <div class="fgrid full">
+        <div class="fg"><label>Email address</label><input type="email" placeholder="alex@email.com"></div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Housing needs</div>
+      <div class="fgrid">
+        <div class="fg"><label>Preferred neighbourhood</label>
+          <select>
+            <option value="">Any neighbourhood</option>
+            <option>Leslieville</option><option>Liberty Village</option><option>North York</option>
+            <option>Etobicoke</option><option>Scarborough</option><option>Roncesvalles</option>
+          </select>
+        </div>
+        <div class="fg"><label>Bedrooms needed</label>
+          <select><option>Studio</option><option>1 bedroom</option><option>2 bedrooms</option><option>3 bedrooms</option></select>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="fg"><label>Max monthly rent ($)</label><input type="number" placeholder="2,800"></div>
+        <div class="fg"><label>Move-in timeline</label>
+          <select>
+            <option>As soon as possible</option><option>Within 1 month</option>
+            <option>1–3 months</option><option>3–6 months</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Primary mobility device</div>
+      <div class="radios">
+        <label class="ritem"><input type="radio" name="dev" value="manual"> Manual wheelchair</label>
+        <label class="ritem"><input type="radio" name="dev" value="power" checked> Power wheelchair</label>
+        <label class="ritem"><input type="radio" name="dev" value="scooter"> Mobility scooter</label>
+        <label class="ritem"><input type="radio" name="dev" value="walker"> Walker / rollator</label>
+        <label class="ritem"><input type="radio" name="dev" value="other"> Other / prefer not to say</label>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Required accessibility features</div>
+      <div class="cklist">
+        <label class="ckitem"><input type="checkbox" checked> Step-free entry</label>
+        <label class="ckitem"><input type="checkbox" checked> Roll-in shower</label>
+        <label class="ckitem"><input type="checkbox" checked> Wide doorways</label>
+        <label class="ckitem"><input type="checkbox"> Accessible parking</label>
+        <label class="ckitem"><input type="checkbox"> Elevator</label>
+        <label class="ckitem"><input type="checkbox"> Grab bars</label>
+        <label class="ckitem"><input type="checkbox"> Lowered counters</label>
+        <label class="ckitem"><input type="checkbox"> Visual fire alarm</label>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Referred by (optional)</div>
+      <div class="fg">
+        <select>
+          <option value="">Select if applicable</option>
+          <option>Sunnybrook St. John's Rehab</option>
+          <option>BARLO MS Centre</option>
+          <option>Sunnybrook ALS Clinic</option>
+          <option>Spinal Cord Injury Ontario</option>
+          <option>Vibrant Community Health</option>
+          <option>Peter Cipriano Centre for Seniors Health</option>
+          <option>Occupational therapist (private)</option>
+          <option>Self-referred</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="reg-submit" onclick="submit('You\'re registered! We\'ll alert you as soon as a matching unit becomes available.')">
+      <i class="ti ti-bell-ringing"></i> Register for alerts
+    </button>
+  </div>
+</div>
+
+<footer class="footer">
+  <span>© 2024 Accessible Rental TO — CHN Study Team, Sunnybrook Health Sciences Centre. Prototype / draft for discussion.</span>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Research</a>
+    <a href="#">Privacy</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+const L=[
+  {id:1,name:"Riverside Square — Unit 104",addr:"1200 Queen St E, Leslieville",beds:2,rent:2650,tier:2,tl:"Enhanced accessible",isnew:true,
+   img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80",
+   imgs:["https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=300&q=70","https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=300&q=70"],
+   feats:["Step-free entry","Roll-in shower","Wide doorways (860mm)","Elevator","Accessible parking","Visual fire alarms"],
+   no:["Grab bars (landlord open to installation)"],
+   desc:"Spacious 2-bed ground-floor suite in a purpose-built rental building. Open-plan layout, 1,050 sq ft, power wheelchair clearances throughout, private patio with hard-paved access. Transit Score 92.",
+   avail:"Available now",soon:false,sqft:"1,050 sq ft",tags:["Step-free","Roll-in shower","Elevator","Parking"]},
+  {id:2,name:"Liberty West — Unit 612",addr:"38 Douro St, Liberty Village",beds:1,rent:2250,tier:3,tl:"RHFC certified",isnew:false,
+   img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80",
+   imgs:["https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&q=70","https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=300&q=70"],
+   feats:["Step-free entry","Roll-in shower","Wide doorways (900mm)","Elevator","Accessible parking","Turning radius clearance","Grab bars","EV charging"],
+   no:[],
+   desc:"RHFC Platinum-certified 1-bed in a brand-new purpose-built tower. Fully verified to the highest accessible design standard. Lowered counters, wet room bathroom, lake views. Streetcar-accessible entrance.",
+   avail:"Available Nov 1",soon:true,sqft:"720 sq ft",tags:["RHFC certified","Roll-in shower","EV charging","Grab bars"]},
+  {id:3,name:"Queensway Gardens — Unit 2B",addr:"770 The Queensway, Etobicoke",beds:2,rent:2400,tier:1,tl:"OBC barrier-free",isnew:false,
+   img:"https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600&q=80",
+   imgs:["https://images.unsplash.com/photo-1560185127-6a7f5ea93ea3?w=300&q=70","https://images.unsplash.com/photo-1564540586988-aa4e53c3d799?w=300&q=70"],
+   feats:["Step-free entry","Wide doorways (810mm)","Elevator","Accessible parking"],
+   no:["Roll-in shower (tub present; landlord open to modification)","Grab bars"],
+   desc:"Well-maintained 2-bed OBC barrier-free suite. Bright south-facing living room, step-free throughout. Accessible TTC bus stops directly outside. Landlord open to reasonable modifications.",
+   avail:"Available now",soon:false,sqft:"890 sq ft",tags:["Step-free","Elevator","Parking"]},
+  {id:4,name:"North York Central — Unit 908",addr:"4789 Yonge St, North York",beds:3,rent:3100,tier:2,tl:"Enhanced accessible",isnew:true,
+   img:"https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80",
+   imgs:["https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=300&q=70","https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=300&q=70"],
+   feats:["Step-free entry","Roll-in shower","Wide doorways (860mm)","Elevator","Accessible parking (×2)","Turning radius clearance","Visual fire alarms"],
+   no:["Grab bars (available on request)"],
+   desc:"Large 3-bed suite ideal for family or shared living. Dual accessible parking, wide hallways throughout, roll-in wet room. Steps from North York Centre subway station.",
+   avail:"Available Dec 1",soon:true,sqft:"1,280 sq ft",tags:["Step-free","Roll-in shower","2 parking spots"]},
+  {id:5,name:"Scarborough Junction — Unit 201",addr:"2050 Lawrence Ave E, Scarborough",beds:1,rent:1900,tier:1,tl:"OBC barrier-free",isnew:false,
+   img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80",
+   imgs:["https://images.unsplash.com/photo-1560184897-ae75f418493e?w=300&q=70","https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=300&q=70"],
+   feats:["Step-free entry","Wide doorways (810mm)","Elevator","Accessible parking"],
+   no:["Roll-in shower (grab-bar shower present)","EV charging"],
+   desc:"Affordable 1-bed OBC barrier-free unit in a well-managed mid-rise. Freshly renovated with hard flooring throughout. Good TTC connections. Most affordable accessible listing in this area.",
+   avail:"Available now",soon:false,sqft:"610 sq ft",tags:["Step-free","Elevator","Most affordable"]}
+];
+
+let sel=null, filters=new Set();
+
+function makeImg(src,cls,alt){
+  const i=document.createElement('img');
+  i.src=src; i.alt=alt||''; i.className=cls;
+  i.onerror=function(){
+    const d=document.createElement('div');
+    d.className=cls.includes('dp-img')?'dp-img-ph':'card-img-err';
+    d.innerHTML='<i class="ti ti-building-community"></i>';
+    this.replaceWith(d);
+  };
+  return i;
+}
+
+function renderCards(data){
+  const c=document.getElementById('cards');
+  c.innerHTML='';
+  document.getElementById('rcount').textContent=`Showing ${data.length} listing${data.length!==1?'s':''}`;
+  data.forEach(l=>{
+    const tc=l.tier===1?'t1':l.tier===2?'t2':'t3';
+    const wrap=document.createElement('div');
+    wrap.className='card'+(sel===l.id?' sel':'');
+    wrap.setAttribute('role','button');
+    wrap.setAttribute('tabindex','0');
+    wrap.setAttribute('aria-label',`${l.name}, $${l.rent.toLocaleString()} per month`);
+    wrap.appendChild(makeImg(l.img,'card-img',l.name+' exterior'));
+    const body=document.createElement('div');
+    body.className='card-body';
+    body.innerHTML=`
+      <div class="card-row1">
+        <div class="card-title">${l.name}${l.isnew?'<span class="bnew">New</span>':''}</div>
+        <div class="card-price">$${l.rent.toLocaleString()}<span>/mo</span></div>
+      </div>
+      <div class="card-addr"><i class="ti ti-map-pin" style="font-size:12px"></i>${l.addr}</div>
+      <div class="tags"><span class="tag ${tc}">${l.tl}</span>${l.tags.map(t=>`<span class="tag tf">${t}</span>`).join('')}</div>
+      <div class="card-meta">
+        <span><i class="ti ti-bed"></i>${l.beds} bed</span>
+        <span><i class="ti ti-ruler-measure"></i>${l.sqft}</span>
+        <span><i class="ti ti-calendar"></i>${l.avail}</span>
+      </div>`;
+    wrap.appendChild(body);
+    wrap.onclick=()=>selectL(l.id);
+    wrap.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')selectL(l.id)};
+    c.appendChild(wrap);
+  });
+}
+
+function selectL(id){
+  sel=id;
+  const l=L.find(x=>x.id===id);
+  const tcolor=l.tier===1?'#085041':l.tier===2?'#0C447C':'#3C3489';
+  const tbg=l.tier===1?'#E1F5EE':l.tier===2?'#E6F1FB':'#EEEDFE';
+  const dp=document.getElementById('dpanel');
+  dp.innerHTML='';
+  dp.appendChild(makeImg(l.img,'dp-img',l.name+' main photo'));
+  const body=document.createElement('div');
+  body.className='dp-body';
+  body.innerHTML=`
+    <div class="dp-name">${l.name}</div>
+    <div class="dp-addr"><i class="ti ti-map-pin" style="font-size:12px"></i>${l.addr}</div>
+    <div class="dp-price">$${l.rent.toLocaleString()}<span> / month &nbsp;·&nbsp; ${l.beds} bed &nbsp;·&nbsp; ${l.sqft}</span></div>
+    <span class="tier-pill" style="background:${tbg};color:${tcolor}">
+      <i class="ti ti-${l.tier===3?'rosette':'accessible'}" style="font-size:13px"></i>${l.tl}
+    </span>
+    <div class="slabel" style="border-top:none;padding-top:0;margin-top:0">About this unit</div>
+    <p class="dp-desc">${l.desc}</p>
+    <div class="slabel">More photos</div>
+    <div class="dp-photos" id="dp-ph"></div>
+    <div class="slabel">Accessibility features</div>
+    <div class="agrid">
+      ${l.feats.map(f=>`<div class="aitem"><i class="ti ti-check"></i><span>${f}</span></div>`).join('')}
+      ${l.no.map(f=>`<div class="aitem no"><i class="ti ti-x"></i><span>${f}</span></div>`).join('')}
+    </div>
+    <div class="slabel">Availability</div>
+    <div class="dp-avail"><div class="avail-dot${l.soon?' soon':''}"></div>${l.avail}</div>
+    <div class="cta-row">
+      <button class="cpri" onclick="showToast('Interest registered — the landlord will contact you within 2 business days.')">
+        <i class="ti ti-bell-ringing" style="font-size:13px"></i> Register interest
+      </button>
+      <button class="csec" onclick="showToast('Virtual tour link sent to your email.')">
+        <i class="ti ti-video" style="font-size:13px"></i> Book a tour
+      </button>
+    </div>`;
+  dp.appendChild(body);
+  const pg=dp.querySelector('#dp-ph');
+  l.imgs.forEach((src,i)=>{
+    const im=document.createElement('img');
+    im.src=src; im.alt='Interior photo '+(i+1);
+    im.style.cssText='width:100%;height:74px;object-fit:cover;border-radius:6px';
+    im.onerror=function(){this.style.display='none'};
+    pg.appendChild(im);
+  });
+  renderCards(getFiltered());
+}
+
+function getFiltered(){
+  return L.filter(l=>{
+    const has=f=>l.feats.some(x=>x.toLowerCase().includes(f));
+    if(filters.has('stepfree')&&!has('step-free'))return false;
+    if(filters.has('rollin')&&!has('roll-in'))return false;
+    if(filters.has('wide')&&!has('wide'))return false;
+    if(filters.has('elevator')&&!has('elevator'))return false;
+    if(filters.has('parking')&&!has('parking'))return false;
+    if(filters.has('rhfc')&&l.tier!==3)return false;
+    const b=document.getElementById('beds-sel').value;
+    if(b&&l.beds!==parseInt(b))return false;
+    return true;
+  });
+}
+
+function doSearch(){renderCards(getFiltered())}
+function toggleChip(el,k){
+  el.classList.toggle('on');
+  filters.has(k)?filters.delete(k):filters.add(k);
+  renderCards(getFiltered());
+}
+function selTier(el){
+  document.querySelectorAll('.topt').forEach(o=>o.classList.remove('on'));
+  el.classList.add('on');
+}
+function showPage(p){
+  document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('[id^="nb-"]').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nb-'+p);
+  if(nb)nb.classList.add('active');
+  window.scrollTo(0,0);
+}
+function submit(msg){
+  showToast(msg);
+  setTimeout(()=>showPage('search'),500);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',3500);
+}
+
+renderCards(L);
+</script>
+</body>
+</html>
